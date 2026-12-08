@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -5,6 +7,10 @@ from app.database import get_db
 from app.auth.user import get_current_user
 from app.models.user import User
 from app.repositories.order_repository import OrderRepository
+from app.utils.email_utils import (
+    send_order_stakeholder_email,
+    send_order_confirmation_email,
+)
 from app.schemas.order import (
     OrderCreate,
     OrderListResponse,
@@ -13,6 +19,7 @@ from app.schemas.order import (
 )
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 def get_order_repository(db: Session = Depends(get_db)) -> OrderRepository:
@@ -49,7 +56,18 @@ def create_order(
     repo: OrderRepository = Depends(get_order_repository),
     current_user: User = Depends(get_current_user),
 ):
-    return repo.create(current_user.id, order_data)
+    order = repo.create(current_user.id, order_data)
+
+    try:
+        send_order_stakeholder_email(order)
+    except Exception:
+        logger.exception("Failed to notify stakeholders for order %s", order.id)
+
+    try:
+        send_order_confirmation_email(current_user.email, order)
+    except Exception:
+        logger.exception("Failed to send confirmation email for order %s", order.id)
+    return order
 
 @router.patch("/{order_id}/status", response_model=OrderResponse)
 def update_order_status(

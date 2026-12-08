@@ -14,7 +14,6 @@ class OrderStatus(str, Enum):
 
 class OrderItemCreate(BaseModel):
     product_id: str = Field(..., min_length=1, max_length=100)
-    product_name: str = Field(..., min_length=1, max_length=255)
     quantity: int = Field(..., gt=0)
     unit_price: int = Field(..., ge=0)
 
@@ -77,3 +76,4 @@ class OrderListResponse(BaseModel):
     total_amount: int
     status: OrderStatus
     created_at: datetime
+    items: list[OrderItemResponse]
