@@ -30,6 +30,14 @@ class OrderRepository:
             .first()
         )
 
+    def get_by_id_admin(self, order_id: int) -> Order | None:
+        return (
+            self.db.query(Order)
+            .options(joinedload(Order.items))
+            .filter(Order.id == order_id)
+            .first()
+        )
+
     def create(self, user_id: int, order_data: OrderCreate) -> Order:
         requested_quantities: dict[str, int] = {}
         for item in order_data.items:

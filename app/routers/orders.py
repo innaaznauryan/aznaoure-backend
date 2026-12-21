@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.auth.user import get_current_user
+from app.auth.admin import get_current_admin
 from app.models.user import User
 from app.repositories.order_repository import OrderRepository
 from app.utils.email_utils import (
@@ -74,9 +75,9 @@ def update_order_status(
     order_id: int,
     status_update: OrderUpdateStatus,
     repo: OrderRepository = Depends(get_order_repository),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_admin),
 ):
-    order = repo.get_by_id(order_id, current_user.id)
+    order = repo.get_by_id_admin(order_id)
     if not order:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
