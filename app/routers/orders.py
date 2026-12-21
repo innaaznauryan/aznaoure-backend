@@ -51,7 +51,8 @@ def get_order(
     return order
 
 
-@router.post("/", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
+# Temporarily disabled.
+# @router.post("/", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
 def create_order(
     order_data: OrderCreate,
     repo: OrderRepository = Depends(get_order_repository),
