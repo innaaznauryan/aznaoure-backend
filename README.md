@@ -124,7 +124,6 @@ Database url is expected to be reachable at `DATABASE_URL`.
 - `/api/addresses` - user address management
 - `/api/favorites` - user favorites
 - `/api/cart` - user cart items
-- `/media` - served product media
 - `/health` - deployment health check
 
 ## Database Migrations
